@@ -14,12 +14,12 @@
 </thead>
 <tbody>
 <tr>
-<td>原厂固件能启动、联网</td>
+<td>原厂固件能启动、联网，且原厂 ESP32 支持 HTTPS 下载根证书（如 <code>V01.02.00</code>）</td>
 <td><a href="#原厂免拆安装-esp32">原厂免拆安装 ESP32</a></td>
 <td>蓝牙 Linux / Mac、Docker、仅本设备的 DNS 配置</td>
 </tr>
 <tr>
-<td>ESP32 无法联网，或需要完整备份、恢复</td>
+<td>原厂 ESP32 版本过旧不支持免拆、无法联网，或需要完整备份与恢复</td>
 <td><a href="#串口安装-esp32">串口安装 ESP32</a></td>
 <td>3.3V USB-TTL、稳定 3.3V 电源、Python</td>
 </tr>
@@ -153,10 +153,12 @@ cp ../daikin_BRY88BBA15G.ota.bin.raw .
 <pre><code class="language-sh">python3 init.py --address 192.168.1.10 --device AABBCCDDEEFF --output ./lab
 docker compose -f ./lab/compose.json up -d
 </code></pre>
-<h3 id="tls-证书检查">TLS 证书检查</h3>
-<p>启动临时服务后、给设备配网前，检查迁移工具生成的 MQTT 根证书：</p>
-<pre><code class="language-sh">openssl x509 -in ./lab/ca.pem -noout -text | grep -A1 'Basic Constraints'</code></pre>
-<p>输出必须包含 <code>CA:TRUE</code>。如果缺少该字段，说明迁移包或示例中的证书生成器过旧，设备会在 8883 握手时报告 <code>tlsv1 alert unknown ca</code>。不要重新配置 Wi-Fi；请按<a href="https://github.com/phicomm-io/iotcloud-community-firmware/tree/main/tools/daikin_g3_migrate#tls-certificate-check--tls-%E8%AF%81%E4%B9%A6%E6%A3%80%E6%9F%A5">迁移工具证书修复说明</a>重建证书并重启容器。只有日志出现 <code>New client connected ... as SENSOR:&lt;STA_MAC&gt;</code> 后再继续。</p>
+<p>先检查临时 MQTT 根证书：</p>
+<pre><code class="language-sh">openssl x509 -in ./lab/ca.pem -noout -text | grep -A1 'Basic Constraints'
+</code></pre>
+<p>输出必须包含 <code>CA:TRUE</code>。如果缺少该字段，当前迁移包的证书生成器较旧，设备会在 8883 握手时报告 <code>tlsv1 alert unknown ca</code>。不需要重新配 Wi-Fi；按<a href="https://github.com/phicomm-io/iotcloud-community-firmware/tree/main/tools/daikin_g3_migrate#tls-certificate-check--tls-%E8%AF%81%E4%B9%A6%E6%A3%80%E6%9F%A5">迁移工具证书修复说明</a>替换 <code>lab</code> 中的证书并重启容器。少量首轮重试可以忽略，必须等日志出现 <code>New client connected ... as SENSOR:&lt;STA_MAC&gt;</code> 后再继续。</p>
+<p>并非所有 G3 都支持原厂免拆迁移。免拆流程依赖原厂 ESP32 在 MQTT TLS 校验失败时调用 HTTPS <code>POST /gateway/getCaCertificateInfo</code> 下载临时根证书（已验证于 <code>V01.02.00</code> / 编译时间 <code>Oct 22 2024</code>）。更早期的原厂 ESP32 构建（已确认于 <code>Sep 15 2023</code>）不包含 <code>update_rootca_cert_task</code> 与 <code>/gateway/getCaCertificateInfo</code> 接口，仅信任内置 DigiCert 根证书。</p>
+<p>若 <code>ca.pem</code> 已包含 <code>CA:TRUE</code>，且 HTTPS 日志（<code>docker compose -f ./lab/compose.json logs https</code>）显示 <code>/jwt/getToken</code> 已返回 <code>200</code>，但设备始终不请求 <code>/gateway/getCaCertificateInfo</code> 或 <code>/mqtt/root-ca.pem</code>，而 MQTT 持续出现 <code>tlsv1 alert unknown ca</code>（UART0 日志输出 <code>mbedtls_ssl_handshake returned -0x2700</code> 后直接断开），则说明当前原厂 ESP32 不支持动态下载根证书，无法免拆迁移，需改用<a href="#串口安装-esp32">串口安装 ESP32</a>从 <code>0x0</code> 写入 <code>daikin_BRY88BBA15G.all.bin</code>。刷入社区 ESP32 后，仍可通过 <a href="#webui-安装屏幕-mcu">WebUI 安装屏幕 MCU</a>升级屏幕，无需 J-Link。</p>
 <h3 id="2-配置本设备-dns-与蓝牙配网">2. 配置本设备 DNS 与蓝牙配网</h3>
 <p>仅为这台设备，将下面三个域名解析到 <code>192.168.1.10</code>，并让它的 DHCP DNS 指向该解析器。正常重启设备或更新 DHCP 租约，使设置生效：</p>
 <pre><code class="language-text">newlifemulti.daikin-china.com.cn
@@ -313,7 +315,7 @@ python -m esptool --chip esp32 --port /dev/cu.usbserial-0001 --baud 115200 --bef
 
 <p>确认写入和校验成功后断电，解除 GPIO0 接地并拆除下载接线，再恢复电池与 USB。长按正面键约 2 秒开机；联网失败时按<a href="quick-start.html">配网说明</a>连接社区热点，打开 <strong>http://192.168.0.1</strong> 配置 Wi-Fi。随后核对 G3 型号、版本和传感器读数。</p>
 <h2 id="webui-安装屏幕-mcu">WebUI 安装屏幕 MCU</h2>
-<p>此入口由<strong>配套的 G3 社区 ESP32 WebUI 提供</strong>，不是 <code>daikin_G3_screen.bin</code> 自带的网页，也不能从 GitHub 下载页或云端页面代替设备网页操作。</p>
+<p>Windows、Linux、macOS 使用相同步骤。此入口由<strong>配套的 G3 社区 ESP32 WebUI 提供</strong>，不是 <code>daikin_G3_screen.bin</code> 自带的网页，也不能从 GitHub 下载页或云端页面代替设备网页操作。</p>
 <p>开始前逐项确认：</p>
 <ul>
 <li>设备网页地址是同一局域网内的 <code>http://设备 IP/</code>，浏览器地址栏能看到设备的型号 <code>BRY88BBA15G</code>；不要打开公共教程页面来上传。</li>
@@ -343,12 +345,29 @@ python -m esptool --chip esp32 --port /dev/cu.usbserial-0001 --baud 115200 --bef
 <p>等待页面显示“屏幕固件已安装并正常启动”，再核对屏幕版本、页面和传感器读数。安装自动完成传输、校验与激活，保留原厂引导区；无需先安装 <code>recovery.bin</code> 或导出引导区。首次安装和后续更新都使用普通 <code>daikin_G3_screen.bin</code>。</p>
 <p>常见提示的处理：</p>
 <table>
-<thead><tr><th>页面现象</th><th>处理</th></tr></thead>
+<thead>
+<tr>
+<th>页面现象</th>
+<th>处理</th>
+</tr>
+</thead>
 <tbody>
-<tr><td>没有“屏幕 → 资源与升级”或上传地址 404</td><td>使用设备 IP 直连，并先更新配套 G3 ESP32；旧版 WebUI 不具备屏幕上传接口。</td></tr>
-<tr><td>“布局或参数无效”或上传被拒绝</td><td>重新下载同一发布的屏幕镜像，核对大小为 421888 字节和 <code>SHA256SUMS</code>；不要使用示例文件或其他型号文件。</td></tr>
-<tr><td>“MCU 启动控制暂不可用”</td><td>屏幕 MCU 没有新鲜响应。停止其他升级任务，确认 USB 与电池供电、刷新状态；仍离线时使用 J-Link。</td></tr>
-<tr><td>“屏幕固件安装失败”、超时或进度重复</td><td>不要立即断电或再次上传；先查看屏幕升级状态。若没有新的 MCU 会话和匹配摘要，按 J-Link 章节恢复。</td></tr>
+<tr>
+<td>没有“屏幕 → 资源与升级”或上传地址 404</td>
+<td>使用设备 IP 直连，并先更新配套 G3 ESP32；旧版 WebUI 不具备屏幕上传接口。</td>
+</tr>
+<tr>
+<td>“布局或参数无效”或上传被拒绝</td>
+<td>重新下载同一发布的屏幕镜像，核对大小为 421888 字节和 <code>SHA256SUMS</code>；不要使用示例文件或其他型号文件。</td>
+</tr>
+<tr>
+<td>“MCU 启动控制暂不可用”</td>
+<td>屏幕 MCU 没有新鲜响应。停止其他升级任务，确认 USB 与电池供电、刷新状态；仍离线时使用 J-Link。</td>
+</tr>
+<tr>
+<td>“屏幕固件安装失败”、超时或进度重复</td>
+<td>不要立即断电或再次上传；先查看屏幕升级状态。若没有新的 MCU 会话和匹配摘要，按 J-Link 章节恢复。</td>
+</tr>
 </tbody>
 </table>
 <p>可选字库 <code>daikin_G3_zh32.iotfnt</code> 在同一资源页在线安装或上传；正常 MCU 更新保留已安装字库。后续 ESP32 更新使用“设置 → 固件更新”，选对应签名包。</p>
