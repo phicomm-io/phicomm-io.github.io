@@ -72,7 +72,7 @@ jobs:
         if: github.event_name != 'schedule' || steps.release.outputs.tag != ''
         working-directory: ${{ runner.temp }}/public-site
         run: |
-          for file in style.css directory.css {,en/}{,community/,docs/,downloads/}index.html; do
+          for file in style.css directory.css demo-nav.js dakin_lvgl/{index.html,screen.js,screen.wasm} {,en/}{,community/,docs/,downloads/,demos/}index.html; do
             test -s "$file" || { echo "Missing public file: $file"; exit 1; }
           done
       - uses: actions/upload-pages-artifact@v3
