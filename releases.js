@@ -73,6 +73,13 @@ function deviceDownload(model, release, variants, snapshot, native = false) {
  }
  const slug=model==='s30'?'s30-flash':model==='daikin'?'daikin-guide':model==='bry88bba15g'?'daikin-g3-flash':model+'-flash';
  const guide=el('a',t('刷机说明', 'Installation guide'));guide.href=new URL('guides/'+(english?'en/':'')+slug+'.html',siteBase);dialog.append(guide);
+ if (release.tag === 'v1.1.0-beta.1' && (model === 'daikin' || model === 'bry88bba15g')) {
+  const miHome = el('a', t('米家版构建与开源组件', 'Mi Home build and component notices'));
+  miHome.href = new URL('guides/' + (english ? 'en/' : '') + 'open-source-components.html', siteBase);
+  const resources = el('p');
+  resources.append(miHome);
+  dialog.append(resources);
+ }
  if(native&&variants[0][1].checksums)dialog.append(link(t('SHA256 校验文件', 'SHA256 checksums'),variants[0][1].checksums,''));
  button.addEventListener('click',()=>{if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');});
  dialog.addEventListener('close',()=>button.focus());card.append(button,dialog);return card;
@@ -136,7 +143,7 @@ async function loadCandidateCatalog() {
     const g3=document.getElementById('g3-release-assets');
     if(g3){g3.replaceChildren();const release=candidates.find(r=>r.models.bry88bba15g);if(release)g3.append(el('p',release.tag),screenAssets(release,snapshot));}
     message.textContent = candidates.length
-      ? t('RC 用于 Beta 测试。', 'RC builds are for beta testing.')
+      ? t('Beta 用于功能预览，RC 用于正式发布前验证。', 'Beta builds are for preview testing. RC builds are for release qualification.')
       : t('目前没有可用候选版。', 'No release candidate is currently available.');
   } catch (error) {
     target.replaceChildren();
