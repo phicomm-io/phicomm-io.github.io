@@ -68,6 +68,13 @@ jobs:
           cp -a "$RUNNER_TEMP/iotcloud-release/platform" "$RUNNER_TEMP/public-site/iotcloud"
           printf '%s\n' '{"apiOrigin":"https://mqtt.fjrcn.cn","mqttWS":"wss://mqtt.fjrcn.cn/mqtt"}' > "$RUNNER_TEMP/public-site/iotcloud/config.json"
           cp -a alpha "$RUNNER_TEMP/public-site/alpha"
+      - name: Verify public navigation and styles before upload
+        if: github.event_name != 'schedule' || steps.release.outputs.tag != ''
+        working-directory: ${{ runner.temp }}/public-site
+        run: |
+          for file in style.css directory.css {,en/}{,community/,docs/,downloads/}index.html; do
+            test -s "$file" || { echo "Missing public file: $file"; exit 1; }
+          done
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'schedule' || steps.release.outputs.tag != ''
         with:
@@ -79,5 +86,6 @@ jobs:
       - uses: actions/deploy-pages@v4
         if: github.event_name != 'schedule' || steps.release.outputs.tag != ''
         with:
+          timeout: 1800000
           artifact_name: github-pages-${{ github.run_attempt }}
         id: deployment
