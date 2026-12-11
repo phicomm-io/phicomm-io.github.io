@@ -39,6 +39,13 @@
 </section>
 <section id="notes-history" role="tabpanel" aria-labelledby="notes-history-tab"><details class="notes-overview" id="v1-overview" open><summary>Cumulative v1.0.0 features since v0.9.27</summary><p>This page describes <strong>cumulative v1.0.0 features since v0.9.27</strong>; check Downloads for available releases. Wi-Fi firmware, the M1 sensor controller, frontend and cloud platform are released separately. Updating one does not update the others. RC builds are for beta testing.</p>
 <p><a href="release-log.html">Releases and update notes</a> · <a href="firmware-update.html">Choose an update image</a></p>
+<h4>Changelog from v0.9.27</h4>
+<ul>
+<li><strong>M1</strong>. Edit or reset the two formaldehyde and PM2.5 thresholds in the WebUI. The separate v0.9.3 sensor controller added four alarm sounds and a custom RTTTL melody that can be imported, previewed or used for alarms.</li>
+<li><strong>Daikin G1/G2 platform</strong>. Adds CO₂ diagnostics and reference calibration, CM1106 compatibility fixes and factory-style temperature and humidity compensation. The default temperature offset subtracts 4.9 °C. Relative humidity uses the compensated temperature. Both adjustments are available in the WebUI.</li>
+</ul>
+<h5>Original notes by version</h5>
+<p><a href="https://phicomm-io.github.io/releases/v0.9.27/notes.md">v0.9.27</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc/notes.md">v1.0.0-rc</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.1/notes.md">v1.0.0-rc.1</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.2/notes.md">v1.0.0-rc.2</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.3/notes.md">v1.0.0-rc.3</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.4/notes.md">v1.0.0-rc.4</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.5/notes.md">v1.0.0-rc.5</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.6/notes.md">v1.0.0-rc.6</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.7/notes.md">v1.0.0-rc.7</a> · <a href="https://phicomm-io.github.io/releases/v1.0.0-rc.9/notes.md">v1.0.0-rc.9</a></p>
 <h4>v1.0.0: communication, web interface and S30-V1B</h4>
 <ul>
 <li><strong>Binary business interfaces.</strong> HTTP, device MQTT and UDP default to MessagePack. Legacy JSON business paths are removed; compact JSON remains for Home Assistant. Use the matching frontend and a cloud platform supporting device discovery. Existing JSON scripts require changes.</li>
