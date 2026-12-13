@@ -58,7 +58,7 @@
 <p>仅连接兼容 ESP32 的 3.3 V 串口电平，避免让 USB 转串口向设备反向供电。不确定接线时先查阅<a href="flash-prep.html">刷机前准备</a>。完整镜像和备份恢复会覆盖 Flash，请先确认目标设备和文件。</p>
 <h2 id="日常更新与恢复">日常更新与恢复</h2>
 <p>历史版本可能仍使用 <code>phicomm_daikin</code> 前缀，文件名以对应版本的下载页和 <code>SHA256SUMS</code> 为准。</p>
-<p>网页的固件更新页上传 <code>daikin_BRY88AB151K.ota.bin.signed</code>。设备验证本项目签名、目标型号与镜像后安装，Wi-Fi 和 MQTT 配置保留。RC6 支持在线检查与下载；已有旧版若没有该入口，先用本地签名包升级。G1/G2 不使用 G3 屏幕、字库或固件。</p>
+<p>在 G2 下载页选择目标版本的签名 OTA 文件，打开设备网页的固件升级页上传。设备会校验签名、型号和镜像大小，保留 Wi-Fi 和 MQTT 配置。</p>
 <p>页面另有明确标记的未签名救援入口，仅用于可信的原始应用镜像。发布文件名为 <code>daikin_BRY88AB151K.ota.bin.raw</code>，本地构建文件名为 <code>daikin_BRY88AB151K.ota.bin</code>。无法访问网页时，可重新进入 BOOT0 下载模式，恢复原始备份或安装完整镜像。详见<a href="firmware-update.html">固件更新</a>。</p>
 <h2 id="iotcloudhome-assistant-与-a1">IoTCloud、Home Assistant 与 A1</h2>
 <p>按<a href="iotcloud-connect.html">接入 IoTCloud</a>填写同一节点的 MQTT 账号；设备以 <strong>BRY88AB151K</strong> 自动发现，平台提供与本地一致的读数卡片。Home Assistant 自动发现只发布实际具备的传感器。</p>
@@ -77,12 +77,29 @@
 <p>TC1 / S30 的每路开关同步设备侧的插口名称；在设备设置修改后，中枢会刷新名称。插口名称特征只读，Apple 家庭中的重命名仍作为本地别名。设备名称同步到 HomeKit；A1、M1 和大金的 ConfiguredName 还支持客户端经中枢改名，保存成功并读取确认后生效。使用这些名称与计量功能时，中枢需 v1.0.0 或更新版本，目标设备需 rc.6 或更新的兼容版本。名称按 UTF-8 字节计数：TC1 最多 31 字节，A1、M1、大金及 S30 最多 63 字节；配对和设备标识保持。需要修改共享设备名时，从设备设置中改名。</p>
 <p>A1 净化器和新风使用标准空气净化器服务，提供开关、速度和自动 / 手动模式。升级时空气净化器使用独立于旧风扇的服务标识，保留配对和现有控制特征的标识。TC1 / S30 的首路开关附带整机功率（W）和累计电量（kWh）的 Eve 自定义特征；Apple 家庭不显示这些功率 / 电量自定义特征；支持 Eve 特征的第三方客户端可读取。HAP 桥接提供数据，但不能让 Apple 家庭增加读数卡片。设备网页和中枢网页可查看功率，S30 还显示电压、电流和累计电量。</p>
 <p>A1 单独显示时使用空气净化器图标。与灯服务编组后，Apple 家庭可能选择灯作为编组主体；编组磁贴的图标由 Apple 家庭决定。需要保留空气净化器磁贴时，在家庭中分开显示。G3 通过中枢暴露有效传感器。</p>
-<h3 id="普通版切换为中枢">普通版切换为中枢</h3>
-<p>仅声明支持此操作的新 <code>full</code> 普通版提供切换入口；镜像仍须符合设备实际 OTA 槽容量。此流程使用本地 HTTP 和实际的 <code>hub</code> 签名 OTA 文件，0.9.x 普通版不提供该功能。</p>
-<ol>
-<li>在局域网打开设备网页。网页管理密码可选；已有密码时使用该密码验证。</li>
-<li>打开“设置 → 固件升级 → 高级”，选择匹配本机的 <code>hub</code> 签名 OTA，勾选“切换为中枢版本”。此项不能与未签名救援同时使用。</li>
-<li>点击“上传并升级”，核对弹窗后明确确认切换。Wi-Fi、MQTT 和网页管理密码保留。</li>
-<li>重启后重新访问设备，确认变体为 <code>hub</code>，点击“中枢管理”；若已设置网页管理密码，使用同一登录会话进入。HomeKit 默认关闭，需要时再单独启用。</li>
-</ol>
-<p>普通签名升级和未签名救援仍只接受当前变体；<code>hub → full</code> 不支持直接 OTA。</p></article></div><div class="guide-pager"><a href="daikin-g1-guide.html">上一页<b>大金空气质量检测（G1）</b></a><a class="next" href="daikin-stock-ota.html">下一页<b>DAIKIN 原厂 OTA 安装</b></a></div></main></div><footer class="site-footer"><div class="wrap"><div><b>OpenIoT</b><p>社区维护，与原厂无隶属关系。各组件许可及第三方说明见对应源码仓库。</p></div><div><b>使用指南</b><ul><li><a href="quick-start.html">快速开始</a></li><li><a href="faq.html">故障排查</a></li><li><a href="release-log.html">发布说明</a></li></ul></div><div><b>源码与协议</b><ul><li><a href="https://phicomm-io.github.io/iotcloud-community-protocols/">开发文档</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-frontend">统一前端</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-mqtt">IoTCloud 平台</a></li><li><a href="https://github.com/phicomm-io/phicomm_m1_mcu_atsamd20">M1 传感器主控</a></li></ul></div></div></footer><script src="../site.js"></script></body></html>
+<h3 id="在普通版中枢版和米家版之间切换">在普通版、中枢版和米家版之间切换</h3>
+<p>G2 安装支持切换的固件后，打开设备网页的“设置 → 固件升级”，上传目标版本的签名 OTA 文件即可双向切换。G1 和 G3 各自支持普通版和米家版互切，下载时请选择对应型号。</p>
+<table>
+<thead>
+<tr>
+<th>G2 目标版本</th>
+<th>签名 OTA 文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通版</td>
+<td><code>daikin_BRY88AB151K.ota.bin.signed</code></td>
+</tr>
+<tr>
+<td>中枢版</td>
+<td><code>daikin_BRY88AB151K-hub.ota.bin.signed</code></td>
+</tr>
+<tr>
+<td>米家版</td>
+<td><code>daikin_BRY88AB151K-mi-home.signed.bin</code></td>
+</tr>
+</tbody>
+</table>
+<p>如果旧固件限制切换，先升级到支持切换的同版固件。例如，旧中枢版先上传新版中枢包，再上传普通版或米家版。旧普通版如有“切换为中枢版本”选项，也可勾选该项并上传中枢签名包。</p>
+<p>重启后重新打开设备网页。切换到中枢版后，可在“中枢管理”中按需开启 HomeKit。</p></article></div><div class="guide-pager"><a href="daikin-g1-guide.html">上一页<b>大金空气质量检测（G1）</b></a><a class="next" href="daikin-stock-ota.html">下一页<b>DAIKIN 原厂 OTA 安装</b></a></div></main></div><footer class="site-footer"><div class="wrap"><div><b>OpenIoT</b><p>社区维护，与原厂无隶属关系。各组件许可及第三方说明见对应源码仓库。</p></div><div><b>使用指南</b><ul><li><a href="quick-start.html">快速开始</a></li><li><a href="faq.html">故障排查</a></li><li><a href="release-log.html">发布说明</a></li></ul></div><div><b>源码与协议</b><ul><li><a href="https://phicomm-io.github.io/iotcloud-community-protocols/">开发文档</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-frontend">统一前端</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-mqtt">IoTCloud 平台</a></li><li><a href="https://github.com/phicomm-io/phicomm_m1_mcu_atsamd20">M1 传感器主控</a></li></ul></div></div></footer><script src="../site.js"></script></body></html>

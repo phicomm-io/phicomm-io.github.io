@@ -58,7 +58,7 @@
 <p>Use ESP32-compatible 3.3 V serial signals and avoid back-powering the device from a USB serial adapter. Review <a href="flash-prep.html">Before flashing</a> if wiring is uncertain. A complete image or backup restore overwrites Flash; confirm the device and file first.</p>
 <h2 id="updates-and-recovery">Updates and recovery</h2>
 <p>Historical releases may still use the <code>phicomm_daikin</code> prefix. Use the filenames listed on that release’s download page and in <code>SHA256SUMS</code>.</p>
-<p>Upload <code>daikin_BRY88AB151K.ota.bin.signed</code> from the firmware update page. The device verifies the project signature, target and image before installing; Wi-Fi and MQTT settings remain. RC6 supports online checks and downloads. If an older version lacks this entry, update with a local signed package first. G1/G2 do not use G3 screen, font or firmware files.</p>
+<p>Choose the signed OTA file for the edition you want from the G2 downloads. Upload it on the device’s firmware update page. The device checks the signature, hardware model and image size. Wi-Fi and MQTT settings are retained.</p>
 <p>An explicitly labelled unsigned recovery input accepts a trusted raw application image. Releases name it <code>daikin_BRY88AB151K.ota.bin.raw</code>; local builds use <code>daikin_BRY88AB151K.ota.bin</code>. If the web interface is unavailable, enter the BOOT0 bootloader again and restore the original backup or a complete image. See <a href="firmware-update.html">Firmware updates</a>.</p>
 <h2 id="iotcloud-home-assistant-and-a1">IoTCloud, Home Assistant and A1</h2>
 <p>Follow <a href="iotcloud-connect.html">Connect to IoTCloud</a> using an MQTT account on the selected node. The device is discovered as <strong>BRY88AB151K</strong>, and the platform provides the same reading cards as its local interface. Home Assistant discovery publishes only sensors that are present.</p>
@@ -77,12 +77,29 @@
 <p>Each TC1 / S30 switch synchronizes its device-side socket name. Change socket names in device settings; the hub refreshes them automatically. Socket ConfiguredName is read-only; renaming in Apple Home remains a client-local alias. Device names synchronize to HomeKit. A1, M1 and DAIKIN also accept ConfiguredName writes through the hub, with persistence and readback confirmation. These name and metering features require hub v1.0.0 or newer and target devices running rc.6 or a newer compatible release. Names follow each device’s UTF-8 byte limit: 31 bytes for TC1, 63 for A1, M1, DAIKIN and S30. Pairings and device identities are retained. Use device settings when you want to change the shared device name.</p>
 <p>A1 purifiers and fresh-air variants use the standard AirPurifier service for power, speed and automatic/manual mode. Upgrades assign this service a separate identity from the former Fan service while preserving pairing and existing control characteristic identities. The first TC1 / S30 switch also exposes whole-device power (W) and cumulative energy (kWh) using Eve custom characteristics. Apple Home does not display these custom power / energy characteristics. Third-party clients supporting Eve characteristics can read them. HAP provides the data but cannot add a reading card to Apple Home. Device and hub web pages show power; S30 also shows voltage, current and cumulative energy.</p>
 <p>A1 uses an air-purifier icon when displayed separately. When grouped with a light, Apple Home may select the light as the primary service; Apple Home controls the grouped tile icon. Display the services separately to keep the air-purifier tile. G3 exposes valid sensors through the hub.</p>
-<h3 id="switch-from-full-to-hub">Switch from full to hub</h3>
-<p>Only newer <code>full</code> firmware that advertises this operation provides the conversion option. The image must fit the device's actual OTA slot. Use local HTTP and a real signed <code>hub</code> OTA file; 0.9.x full images do not provide this feature.</p>
-<ol>
-<li>Open the device on your LAN. A web administration password is optional; if one is configured, use it to authenticate.</li>
-<li>Open <strong>Settings → Firmware → Advanced</strong>, select the matching signed <code>hub</code> OTA file and enable <strong>Switch to hub firmware</strong>. This option cannot be combined with unsigned recovery.</li>
-<li>Select <strong>Upload and install</strong>, review the confirmation and explicitly approve the conversion. Wi-Fi, MQTT and the web administration password are retained.</li>
-<li>Reopen the device after restart, confirm its variant is <code>hub</code>, select <strong>Hub management</strong>, and reuse the same web administration session if a password is configured. HomeKit is off by default; enable it separately when needed.</li>
-</ol>
-<p>Normal signed updates and unsigned recovery still accept only the current variant. Direct OTA from <code>hub → full</code> is unsupported.</p></article></div><div class="guide-pager"><a href="daikin-g1-guide.html">Previous<b>Daikin air quality monitor (G1)</b></a><a class="next" href="daikin-stock-ota.html">Next<b>Daikin stock OTA migration</b></a></div></main></div><footer class="site-footer"><div class="wrap"><div><b>OpenIoT</b><p>Community maintained and independent of the manufacturers. See each source repository for component and third-party licenses.</p></div><div><b>Guides</b><ul><li><a href="quick-start.html">Quick start</a></li><li><a href="faq.html">Troubleshooting</a></li><li><a href="release-log.html">Release notes</a></li></ul></div><div><b>Source and protocols</b><ul><li><a href="https://phicomm-io.github.io/iotcloud-community-protocols/en/">Developer documentation</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-frontend">Shared frontend</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-mqtt">IoTCloud platform</a></li><li><a href="https://github.com/phicomm-io/phicomm_m1_mcu_atsamd20">M1 sensor controller</a></li></ul></div></div></footer><script src="../../site.js"></script></body></html>
+<h3 id="switch-between-full-hub-and-mi-home">Switch between full, Hub and Mi Home</h3>
+<p>On G2 firmware that supports switching, open <strong>Settings → Firmware</strong> and upload the signed OTA file for the edition you want. You can switch in either direction. G1 and G3 each offer full and Mi Home editions for their own hardware.</p>
+<table>
+<thead>
+<tr>
+<th>G2 edition</th>
+<th>Signed OTA file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td><code>daikin_BRY88AB151K.ota.bin.signed</code></td>
+</tr>
+<tr>
+<td>Hub</td>
+<td><code>daikin_BRY88AB151K-hub.ota.bin.signed</code></td>
+</tr>
+<tr>
+<td>Mi Home</td>
+<td><code>daikin_BRY88AB151K-mi-home.signed.bin</code></td>
+</tr>
+</tbody>
+</table>
+<p>If an older build restricts switching, first install a build of your current edition that supports switching. Older full builds with <strong>Switch to hub firmware</strong> can use that option with a signed Hub file.</p>
+<p>After reboot, reopen the device page. In the Hub edition, select <strong>Hub management</strong> to enable HomeKit if needed.</p></article></div><div class="guide-pager"><a href="daikin-g1-guide.html">Previous<b>Daikin air quality monitor (G1)</b></a><a class="next" href="daikin-stock-ota.html">Next<b>Daikin stock OTA migration</b></a></div></main></div><footer class="site-footer"><div class="wrap"><div><b>OpenIoT</b><p>Community maintained and independent of the manufacturers. See each source repository for component and third-party licenses.</p></div><div><b>Guides</b><ul><li><a href="quick-start.html">Quick start</a></li><li><a href="faq.html">Troubleshooting</a></li><li><a href="release-log.html">Release notes</a></li></ul></div><div><b>Source and protocols</b><ul><li><a href="https://phicomm-io.github.io/iotcloud-community-protocols/en/">Developer documentation</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-frontend">Shared frontend</a></li><li><a href="https://github.com/phicomm-io/iotcloud-community-mqtt">IoTCloud platform</a></li><li><a href="https://github.com/phicomm-io/phicomm_m1_mcu_atsamd20">M1 sensor controller</a></li></ul></div></div></footer><script src="../../site.js"></script></body></html>
