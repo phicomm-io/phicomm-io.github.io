@@ -2,6 +2,27 @@
   "schema": 1,
   "releases": [
     {
+      "tag": "v1.1.2-beta.2",
+      "source_commit": "3478fb2ff7dc2e12fc9cfb6b7e275e4fdbd0aff3",
+      "models": {
+        "s30": {
+          "checksums": "https://github.com/phicomm-io/iotcloud-community-firmware/releases/download/v1.1.2-beta.2/SHA256SUMS-S30",
+          "downloads": {
+            "rbl": {
+              "path": "https://github.com/phicomm-io/iotcloud-community-firmware/releases/download/v1.1.2-beta.2/BL2028N_OTA_1.1.2-beta.2.rbl",
+              "sha256": "3fc0d8ea5262ac8d0893113d8a30509bec96ec97fba90568abbafe9cdf867a70",
+              "size": 506240
+            },
+            "stock_ua": {
+              "path": "https://github.com/phicomm-io/iotcloud-community-firmware/releases/download/v1.1.2-beta.2/BL2028N_STOCK_UA_1.1.2-beta.2.bin",
+              "sha256": "f16b136204ae80868898de4816bf5549851bbe7934b7d0307f3fd69a71a3fe94",
+              "size": 1183744
+            }
+          }
+        }
+      }
+    },
+    {
       "tag": "v1.1.2-beta.1",
       "source_commit": "84052706266330f3164091202ec03fc3bce15c4a",
       "models": {
