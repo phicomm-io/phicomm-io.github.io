@@ -1,6 +1,6 @@
 
-const CACHE='iotcloud-8562d5365a8e5a16';
-const FILES=["./","index.html","frontend-build.json","manifest.webmanifest","icons/iotcloud.svg","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","assets/index-wvBR9p2T.css","assets/App-B08KYinw.css","assets/LoginPage-DwkZsze-.css","assets/LocalConnect-DHhIIlr8.css","assets/AuthShell-DJ4Pg5Xy.css","assets/AdminPage-drW-Mofc.css","assets/index-DjkBOFdT.js","assets/App-Co2R6g6Q.js","assets/GitHubPage-D-cVcmGs.js","assets/LoginPage-Bn8DrX7c.js","assets/LocalConnect-CA0gb5Dc.js","assets/githubAuth-DdzqEUgi.js","assets/RegisterPage-7GDdJkUE.js","assets/AuthShell-CSL79fbJ.js","assets/AdminPage-Cla8JjZG.js","assets/deviceProtocol-BCZuWLsR.js","assets/ThemeToggle-D1S9W5TH.js"];
+const CACHE='iotcloud-5a34c3fd0711657f';
+const FILES=["./","index.html","frontend-build.json","manifest.webmanifest","icons/iotcloud.svg","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","assets/index-M80kYGMC.css","assets/App-DE3uZkN2.css","assets/LoginPage-DwkZsze-.css","assets/LocalConnect-DHhIIlr8.css","assets/AuthShell-DJ4Pg5Xy.css","assets/AdminPage-DF7t4eyI.css","assets/index-s99JBjIE.js","assets/App-B9HMmtSP.js","assets/GitHubPage-DTFISzBV.js","assets/LoginPage-DSziODzq.js","assets/LocalConnect-CfPUMPvJ.js","assets/githubAuth-CowSSI0I.js","assets/RegisterPage-Crv3Q8wH.js","assets/AuthShell-DvEU3o_P.js","assets/AdminPage-B8nEy0pd.js","assets/deviceProtocol-BIV2pJUb.js","assets/ThemeToggle-DcB3SDvI.js"];
 const urls=FILES.map(file=>new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(urls))));
 self.addEventListener('message',event=>{if(event.data==='ACTIVATE')self.skipWaiting();});
